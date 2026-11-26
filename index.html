@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velvet — парфюмерия и распив в Казани</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --rose: #C48B9F;
+  --rose-dark: #A66B7F;
+  --rose-light: #F8F0F3;
+  --text: #2C2C2C;
+  --muted: #6B6B6B;
+  --bg: #FDFAFB;
+  --radius: 16px;
+  --shadow: 0 10px 40px rgba(196,139,159,0.12);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; }
+h1, h2, h3 { font-family: 'Playfair Display', serif; font-weight: 600; }
+.container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+a { text-decoration: none; color: inherit; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.6s ease forwards; }
+.product-card { opacity: 0; animation: fadeUp 0.5s ease forwards; }
+
+.header { position: fixed; top: 0; width: 100%; background: rgba(253,250,251,0.95); backdrop-filter: blur(10px); z-index: 100; border-bottom: 1px solid rgba(196,139,159,0.15); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 70px; }
+.logo { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; }
+.logo span { color: var(--rose); }
+.nav { display: flex; gap: 26px; }
+.nav a { font-size: 15px; font-weight: 500; transition: color 0.25s; }
+.nav a:hover { color: var(--rose); }
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.cart-btn { position: relative; background: none; border: none; font-size: 22px; cursor: pointer; }
+.cart-count { position: absolute; top: -4px; right: -8px; background: var(--rose); color: #fff; font-size: 11px; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.burger { display: none; background: none; border: none; font-size: 26px; cursor: pointer; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 24px; border-radius: 50px; font-weight: 500; font-size: 14px; border: none; cursor: pointer; transition: all 0.3s; }
+.btn-primary { background: var(--rose); color: #fff; }
+.btn-primary:hover { background: var(--rose-dark); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(196,139,159,0.3); }
+.btn-outline { background: transparent; border: 1.5px solid var(--text); }
+.btn-outline:hover { background: var(--text); color: #fff; }
+
+.hero { padding: 130px 0 70px; background: linear-gradient(135deg, #FDFAFB, #F8F0F3); }
+.hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); margin-bottom: 16px; line-height: 1.2; }
+.hero p { color: var(--muted); margin-bottom: 12px; max-width: 420px; }
+.hero-offer { display: inline-block; background: var(--rose-light); color: var(--rose-dark); padding: 8px 16px; border-radius: 30px; font-size: 14px; font-weight: 500; margin-bottom: 24px; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-image { height: 400px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.hero-image img { width: 100%; height: 100%; object-fit: cover; }
+
+.section { padding: 70px 0; }
+.section-title { text-align: center; font-size: 30px; margin-bottom: 8px; }
+.section-sub { text-align: center; color: var(--muted); margin-bottom: 36px; }
+
+.benefits-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.benefit-card { background: #fff; padding: 24px 18px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: center; transition: transform 0.3s; }
+.benefit-card:hover { transform: translateY(-5px); }
+.benefit-card h3 { margin-bottom: 6px; font-size: 17px; }
+.benefit-card p { color: var(--muted); font-size: 13px; }
+
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
+.product-card { background: #fff; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; transition: all 0.3s; }
+.product-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(196,139,159,0.18); }
+.product-img { height: 200px; background: var(--rose-light); overflow: hidden; }
+.product-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; }
+.product-card:hover .product-img img { transform: scale(1.05); }
+.product-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+.product-brand { font-size: 12px; color: var(--rose-dark); font-weight: 500; margin-bottom: 3px; }
+.product-body h3 { font-size: 17px; margin-bottom: 8px; }
+.notes { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; line-height: 1.45; flex: 1; }
+.notes strong { color: var(--text); }
+.volume-select { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.volume-btn { padding: 5px 10px; border: 1.5px solid #e0e0e0; border-radius: 30px; background: #fff; font-size: 12px; cursor: pointer; transition: 0.2s; }
+.volume-btn.active, .volume-btn:hover { border-color: var(--rose); background: var(--rose-light); color: var(--rose-dark); }
+.product-bottom { display: flex; justify-content: space-between; align-items: center; }
+.price { font-weight: 600; font-size: 16px; color: var(--rose-dark); }
+.add-btn { background: var(--rose); color: #fff; border: none; border-radius: 30px; padding: 8px 14px; font-size: 13px; cursor: pointer; transition: 0.25s; }
+.add-btn:hover { background: var(--rose-dark); }
+
+.show-more-container { text-align: center; margin-top: 36px; }
+#show-more-btn { border-color: var(--rose); color: var(--rose-dark); }
+
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+.about-img { height: 320px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.about-img img { width: 100%; height: 100%; object-fit: cover; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.step { background: #fff; padding: 22px; border-radius: var(--radius); box-shadow: var(--shadow); transition: transform 0.3s; }
+.step:hover { transform: translateY(-4px); }
+.step-num { width: 34px; height: 34px; background: var(--rose); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; margin-bottom: 10px; font-size: 14px; }
+
+.contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.contact-card { background: #fff; padding: 24px; border-radius: var(--radius); box-shadow: var(--shadow); }
+
+footer { background: #2C2C2C; color: #ccc; text-align: center; padding: 40px 0 24px; }
+footer .logo { color: #fff; margin-bottom: 8px; }
+
+.cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; opacity: 0; visibility: hidden; transition: 0.3s; }
+.cart-overlay.open { opacity: 1; visibility: visible; }
+.cart-drawer { position: fixed; top: 0; right: 0; width: 100%; max-width: 370px; height: 100%; background: #fff; z-index: 201; transform: translateX(100%); transition: 0.35s; display: flex; flex-direction: column; }
+.cart-drawer.open { transform: translateX(0); }
+.cart-header { padding: 16px 18px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+.cart-items { flex: 1; overflow-y: auto; padding: 14px; }
+.cart-item { display: flex; gap: 12px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid #f0f0f0; }
+.cart-item-img { width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: var(--rose-light); flex-shrink: 0; }
+.cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+.cart-footer { padding: 16px; border-top: 1px solid #eee; }
+.cart-total { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; font-size: 16px; }
+.discount-info { font-size: 13px; color: var(--rose-dark); margin-bottom: 12px; text-align: right; }
+.empty-cart { text-align: center; padding: 40px 16px; color: var(--muted); }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 300; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: 0.3s; }
+.modal-overlay.open { opacity: 1; visibility: visible; }
+.modal { background: #fff; border-radius: 16px; padding: 26px; width: 90%; max-width: 370px; }
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 12px; margin-bottom: 4px; color: var(--muted); }
+.form-group input { width: 100%; padding: 11px; border: 1.5px solid #e0e0e0; border-radius: 10px; font-size: 14px; }
+.form-group input:focus { outline: none; border-color: var(--rose); }
+
+.mobile-nav { display: none; position: fixed; top: 70px; left: 0; width: 100%; background: #fff; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); z-index: 99; flex-direction: column; gap: 16px; }
+.mobile-nav.open { display: flex; }
+.mobile-nav a { font-size: 16px; font-weight: 500; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+
+@media (max-width: 900px) {
+  .hero-grid, .about-grid, .contacts-grid, .benefits-grid, .steps { grid-template-columns: 1fr; }
+  .nav { display: none; }
+  .burger { display: block; }
+  .hero-image { height: 260px; }
+  .hero { padding: 110px 0 50px; }
+  .section { padding: 50px 0; }
+  .products-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .product-img { height: 160px; }
+  .product-body h3 { font-size: 15px; }
+  .notes { font-size: 11.5px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="#" class="logo">Vel<span>vet</span></a>
+    <nav class="nav">
+      <a href="#catalog">Каталог</a>
+      <a href="#about">О магазине</a>
+      <a href="#order">Как заказать</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <div class="header-actions">
+      <button class="cart-btn" onclick="openCart()">🛒 <span class="cart-count" id="cart-count">0</span></button>
+      <button class="burger" onclick="toggleMenu()">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#catalog" onclick="toggleMenu()">Каталог</a>
+  <a href="#about" onclick="toggleMenu()">О магазине</a>
+  <a href="#order" onclick="toggleMenu()">Как заказать</a>
+  <a href="#contacts" onclick="toggleMenu()">Контакты</a>
+</div>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="fade-up">
+      <h1>Оригинальная парфюмерия<br>в Казани.<br>Распив от 5 мл</h1>
+      <div class="hero-offer">Бесплатная доставка от 5000 ₽</div>
+      <p>Подберём аромат по нотам. При заказе от 3 распивов — скидка 15%.</p>
+      <div class="hero-btns">
+        <a href="#catalog" class="btn btn-primary">Смотреть каталог</a>
+        <a href="#order" class="btn btn-outline">Как заказать</a>
+      </div>
+    </div>
+    <div class="hero-image fade-up">
+      <img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=800&q=80" alt="Парфюмерия Velvet">
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="benefits-grid">
+      <div class="benefit-card"><h3>Консультация</h3><p>Подскажем аромат по вашим предпочтениям</p></div>
+      <div class="benefit-card"><h3>Распив от 5 мл</h3><p>Попробуйте без покупки полного флакона</p></div>
+      <div class="benefit-card"><h3>Скидка 15%</h3><p>При заказе от 3 распивов</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="catalog">
+  <div class="container">
+    <h2 class="section-title">Каталог ароматов</h2>
+    <p class="section-sub">Выберите объём и добавьте в корзину</p>
+    <div class="products-grid" id="products"></div>
+    <div class="show-more-container">
+      <button id="show-more-btn" class="btn btn-outline" onclick="showMore()">Показать еще...</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div class="about-img">
+      <img src="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=700&q=80" alt="О магазине">
+    </div>
+    <div>
+      <h2 style="font-size:28px;margin-bottom:14px">О магазине Velvet</h2>
+      <p style="color:var(--muted);margin-bottom:10px">Velvet — магазин оригинальной парфюмерии в Казани.</p>
+      <p style="color:var(--muted);margin-bottom:10px">Работаем с распивом и целыми флаконами. Можно сначала попробовать аромат в небольшом объёме.</p>
+      <p style="color:var(--muted)">При заказе от 3 распивов действует скидка 15%. Бесплатная доставка от 5000 ₽.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="order" style="background:#fff">
+  <div class="container">
+    <h2 class="section-title">Как заказать</h2>
+    <p class="section-sub">Три простых шага</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Выберите ароматы</h3><p style="color:var(--muted);font-size:13px">Добавьте позиции и объёмы в корзину</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Оформите заказ</h3><p style="color:var(--muted);font-size:13px">Укажите имя и телефон</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Получите заказ</h3><p style="color:var(--muted);font-size:13px">Доставка или самовывоз в Казани</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contacts">
+  <div class="container">
+    <h2 class="section-title">Контакты</h2>
+    <div class="contacts-grid">
+      <div class="contact-card">
+        <h3>Самовывоз</h3>
+        <p style="color:var(--muted);margin-top:8px">г. Казань, ул. Баумана, 58</p>
+        <p style="color:var(--muted)">Ежедневно 11:00 – 20:00</p>
+      </div>
+      <div class="contact-card">
+        <h3>Доставка</h3>
+        <p style="color:var(--muted);margin-top:8px">По Казани — от 300 ₽</p>
+        <p style="color:var(--muted)">Бесплатно от 5000 ₽</p>
+        <p style="color:var(--muted)">По России — от 400 ₽</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="logo">Vel<span style="color:var(--rose)">vet</span></div>
+    <p>Оригинальная парфюмерия и распив в Казани</p>
+    <p style="margin-top:8px;opacity:.6;font-size:13px">© 2026 Velvet. Демо-шаблон</p>
+  </div>
+</footer>
+
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-header">
+    <h3>Корзина</h3>
+    <button onclick="closeCart()" style="background:none;border:none;font-size:22px;cursor:pointer">×</button>
+  </div>
+  <div class="cart-items" id="cart-items"></div>
+  <div class="cart-footer" id="cart-footer" style="display:none">
+    <div class="cart-total"><span>Итого:</span><span id="cart-total">0 ₽</span></div>
+    <div class="discount-info" id="discount-info"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="openCheckout()">Оформить заказ</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="checkout-modal">
+  <div class="modal">
+    <div id="checkout-form">
+      <h3 style="margin-bottom:16px">Оформление заказа</h3>
+      <div class="form-group"><label>Ваше имя</label><input type="text" id="name" placeholder="Как вас зовут"></div>
+      <div class="form-group"><label>Телефон</label><input type="tel" id="phone" placeholder="+7 (___) ___-__-__"></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="submitOrder()">Подтвердить заказ</button>
+    </div>
+    <div id="success-msg" style="display:none;text-align:center">
+      <h3 style="color:var(--rose-dark);margin-bottom:10px">Заказ принят!</h3>
+      <p>Мы свяжемся с вами для подтверждения и оплаты.</p>
+      <button class="btn btn-primary" style="margin-top:18px" onclick="closeCheckout()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const perfumes = [
+  {id:1,brand:"Versace",name:"Eros",notes:"<strong>Верх:</strong> мята, зелёное яблоко, лимон<br><strong>Сердце:</strong> тонка, амброксан, герань<br><strong>База:</strong> ваниль, кедр, ветивер",img:"https://fimgs.net/mdimg/perfume/375x394.163.jpg",volumes:[{vol:"5 мл",price:950},{vol:"10 мл",price:1750},{vol:"15 мл",price:2450},{vol:"100 мл",price:8900}]},
+  {id:2,brand:"Dior",name:"Sauvage EDP",notes:"<strong>Верх:</strong> бергамот<br><strong>Сердце:</strong> сычуаньский перец, лаванда<br><strong>База:</strong> амброксан, ваниль",img:"https://fimgs.net/mdimg/perfume/375x394.31861.jpg",volumes:[{vol:"5 мл",price:1100},{vol:"10 мл",price:1990},{vol:"15 мл",price:2800},{vol:"100 мл",price:11200}]},
+  {id:3,brand:"Chanel",name:"Bleu de Chanel EDP",notes:"<strong>Верх:</strong> грейпфрут, лимон, мята<br><strong>Сердце:</strong> имбирь, мускатный орех, жасмин<br><strong>База:</strong> ладан, кедр, сандал",img:"https://fimgs.net/mdimg/perfume/375x394.25814.jpg",volumes:[{vol:"5 мл",price:1300},{vol:"10 мл",price:2400},{vol:"15 мл",price:3400},{vol:"100 мл",price:13500}]},
+  {id:4,brand:"Jean Paul Gaultier",name:"Le Male Le Parfum",notes:"<strong>Верх:</strong> кардамон<br><strong>Сердце:</strong> лаванда, ирис<br><strong>База:</strong> ваниль, древесные ноты",img:"https://fimgs.net/mdimg/perfume/375x394.58676.jpg",volumes:[{vol:"5 мл",price:1050},{vol:"10 мл",price:1900},{vol:"15 мл",price:2700},{vol:"125 мл",price:9800}]},
+  {id:5,brand:"Tom Ford",name:"Tobacco Vanille",notes:"<strong>Верх:</strong> табак, специи<br><strong>Сердце:</strong> ваниль, какао, тонка<br><strong>База:</strong> сухой фруктовый аккорд",img:"https://fimgs.net/mdimg/perfume/375x394.1463.jpg",volumes:[{vol:"5 мл",price:1800},{vol:"10 мл",price:3300},{vol:"15 мл",price:4600},{vol:"50 мл",price:18900}]},
+  {id:6,brand:"Maison Francis Kurkdjian",name:"Baccarat Rouge 540",notes:"<strong>Верх:</strong> шафран, жасмин<br><strong>Сердце:</strong> амброксан, кедр<br><strong>База:</strong> смола, пихта",img:"https://fimgs.net/mdimg/perfume/375x394.33519.jpg",volumes:[{vol:"5 мл",price:2500},{vol:"10 мл",price:4600},{vol:"15 мл",price:6500},{vol:"70 мл",price:32000}]},
+  {id:7,brand:"Creed",name:"Aventus",notes:"<strong>Верх:</strong> бергамот, чёрная смородина, ананас<br><strong>Сердце:</strong> роза, жасмин, берёза<br><strong>База:</strong> мускус, дубовый мох, ваниль",img:"https://fimgs.net/mdimg/perfume/375x394.5645.jpg",volumes:[{vol:"5 мл",price:2200},{vol:"10 мл",price:4100},{vol:"15 мл",price:5800},{vol:"100 мл",price:28900}]},
+  {id:8,brand:"Yves Saint Laurent",name:"Y Eau de Parfum",notes:"<strong>Верх:</strong> яблоко, имбирь, бергамот<br><strong>Сердце:</strong> шалфей, можжевельник<br><strong>База:</strong> амбра, кедр, ветивер",img:"https://fimgs.net/mdimg/perfume/375x394.47447.jpg",volumes:[{vol:"5 мл",price:980},{vol:"10 мл",price:1800},{vol:"15 мл",price:2550},{vol:"100 мл",price:9800}]},
+  {id:9,brand:"Giorgio Armani",name:"Acqua di Gio Profondo",notes:"<strong>Верх:</strong> морские ноты, бергамот<br><strong>Сердце:</strong> розмарин, лаванда, кипарис<br><strong>База:</strong> минеральные ноты, амбра",img:"https://fimgs.net/mdimg/perfume/375x394.54568.jpg",volumes:[{vol:"5 мл",price:900},{vol:"10 мл",price:1650},{vol:"15 мл",price:2350},{vol:"75 мл",price:8700}]},
+  {id:10,brand:"Paco Rabanne",name:"1 Million",notes:"<strong>Верх:</strong> грейпфрут, мята, розовый перец<br><strong>Сердце:</strong> корица, роза, специи<br><strong>База:</strong> кожа, амбра, древесные ноты",img:"https://fimgs.net/mdimg/perfume/375x394.680.jpg",volumes:[{vol:"5 мл",price:850},{vol:"10 мл",price:1550},{vol:"15 мл",price:2200},{vol:"100 мл",price:7900}]},
+  {id:11,brand:"Maison Margiela",name:"Replica By the Fireplace",notes:"<strong>Верх:</strong> розовый перец, апельсин<br><strong>Сердце:</strong> гвоздика, кашмеран<br><strong>База:</strong> ваниль, каштан",img:"https://images.unsplash.com/photo-1594035910387-fea47794241e?w=400&q=80",volumes:[{vol:"5 мл",price:1400},{vol:"10 мл",price:2500},{vol:"15 мл",price:3500},{vol:"100 мл",price:14500}]},
+  {id:12,brand:"Chanel",name:"Bleu de Chanel Parfum",notes:"<strong>Верх:</strong> лимон, бергамот, мята<br><strong>Сердце:</strong> лаванда, герань<br><strong>База:</strong> сандал, кедр, амбра",img:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&q=80",volumes:[{vol:"5 мл",price:1500},{vol:"10 мл",price:2800},{vol:"15 мл",price:3900},{vol:"100 мл",price:16500}]},
+  {id:13,brand:"Nautica",name:"Voyage",notes:"<strong>Верх:</strong> зелёные листья, яблоко<br><strong>Сердце:</strong> лотос, мимоза<br><strong>База:</strong> мускус, амбра, мох",img:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400&q=80",volumes:[{vol:"5 мл",price:450},{vol:"10 мл",price:800},{vol:"15 мл",price:1100},{vol:"100 мл",price:4200}]},
+  {id:14,brand:"Hugo Boss",name:"Bottled Infinite",notes:"<strong>Верх:</strong> яблоко, цитрусы<br><strong>Сердце:</strong> лаванда, герань<br><strong>База:</strong> ветивер, амбра",img:"https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&q=80",volumes:[{vol:"5 мл",price:750},{vol:"10 мл",price:1350},{vol:"15 мл",price:1900},{vol:"100 мл",price:7200}]},
+  {id:15,brand:"Montblanc",name:"Explorer",notes:"<strong>Верх:</strong> бергамот, розовый перец<br><strong>Сердце:</strong> ветивер, кожа<br><strong>База:</strong> какао, пачули, бензоин",img:"https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=400&q=80",volumes:[{vol:"5 мл",price:700},{vol:"10 мл",price:1250},{vol:"15 мл",price:1800},{vol:"100 мл",price:6800}]},
+  {id:16,brand:"Azzaro",name:"Wanted by Night",notes:"<strong>Верх:</strong> корица, красный перец<br><strong>Сердце:</strong> лаванда, можжевельник<br><strong>База:</strong> ваниль, тонка, кедр",img:"https://images.unsplash.com/photo-1594035910387-fea47794241e?w=400&q=80",volumes:[{vol:"5 мл",price:800},{vol:"10 мл",price:1450},{vol:"15 мл",price:2050},{vol:"100 мл",price:7500}]},
+  {id:17,brand:"Versace",name:"Dylan Blue",notes:"<strong>Верх:</strong> бергамот, грейпфрут, инжир<br><strong>Сердце:</strong> фиалка, чёрный перец<br><strong>База:</strong> минеральные ноты, мускус",img:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&q=80",volumes:[{vol:"5 мл",price:850},{vol:"10 мл",price:1550},{vol:"15 мл",price:2200},{vol:"100 мл",price:8200}]},
+  {id:18,brand:"Yves Saint Laurent",name:"La Nuit de L'Homme",notes:"<strong>Верх:</strong> кардамон, бергамот<br><strong>Сердце:</strong> кедр, лаванда<br><strong>База:</strong> ветивер, кумарин",img:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400&q=80",volumes:[{vol:"5 мл",price:1100},{vol:"10 мл",price:2000},{vol:"15 мл",price:2850},{vol:"100 мл",price:10500}]},
+  {id:19,brand:"Hermes",name:"Terre d'Hermes",notes:"<strong>Верх:</strong> апельсин, грейпфрут<br><strong>Сердце:</strong> перец, пеларгония<br><strong>База:</strong> бензоин, ветивер, кедр",img:"https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&q=80",volumes:[{vol:"5 мл",price:1350},{vol:"10 мл",price:2500},{vol:"15 мл",price:3500},{vol:"100 мл",price:14200}]},
+  {id:20,brand:"Prada",name:"L'Homme",notes:"<strong>Верх:</strong> нероли, чёрный перец<br><strong>Сердце:</strong> фиалка, ирис, герань<br><strong>База:</strong> амбра, кедр, пачули",img:"https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=400&q=80",volumes:[{vol:"5 мл",price:1200},{vol:"10 мл",price:2200},{vol:"15 мл",price:3100},{vol:"100 мл",price:12800}]},
+  {id:21,brand:"Viktor&Rolf",name:"Spicebomb Extreme",notes:"<strong>Верх:</strong> табак, корица<br><strong>Сердце:</strong> лаванда, ваниль<br><strong>База:</strong> табак, кожа",img:"https://images.unsplash.com/photo-1594035910387-fea47794241e?w=400&q=80",volumes:[{vol:"5 мл",price:1250},{vol:"10 мл",price:2300},{vol:"15 мл",price:3200},{vol:"90 мл",price:12500}]},
+  {id:22,brand:"Carolina Herrera",name:"Bad Boy",notes:"<strong>Верх:</strong> бергамот, белый перец<br><strong>Сердце:</strong> какао, лаванда<br><strong>База:</strong> тонка, амбра, ветивер",img:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&q=80",volumes:[{vol:"5 мл",price:950},{vol:"10 мл",price:1750},{vol:"15 мл",price:2450},{vol:"100 мл",price:9100}]},
+  {id:23,brand:"Burberry",name:"Hero",notes:"<strong>Верх:</strong> бергамот, можжевельник<br><strong>Сердце:</strong> кедр, чёрный перец<br><strong>База:</strong> бензоин, амбра",img:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400&q=80",volumes:[{vol:"5 мл",price:1000},{vol:"10 мл",price:1850},{vol:"15 мл",price:2600},{vol:"100 мл",price:9800}]},
+  {id:24,brand:"Issey Miyake",name:"L'Eau d'Issey",notes:"<strong>Верх:</strong> юзу, бергамот, лимон<br><strong>Сердце:</strong> мускатный орех, лотос<br><strong>База:</strong> сандал, ветивер, мускус",img:"https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&q=80",volumes:[{vol:"5 мл",price:700},{vol:"10 мл",price:1300},{vol:"15 мл",price:1850},{vol:"100 мл",price:6900}]},
+  {id:25,brand:"Calvin Klein",name:"Eternity for Men",notes:"<strong>Верх:</strong> лаванда, мандарин<br><strong>Сердце:</strong> герань, базилик<br><strong>База:</strong> сандал, ветивер, мускус",img:"https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=400&q=80",volumes:[{vol:"5 мл",price:600},{vol:"10 мл",price:1100},{vol:"15 мл",price:1550},{vol:"100 мл",price:5800}]},
+  {id:26,brand:"Ralph Lauren",name:"Polo Blue",notes:"<strong>Верх:</strong> дыня, огурец, мандарин<br><strong>Сердце:</strong> базилик, шалфей<br><strong>База:</strong> замша, мускус",img:"https://images.unsplash.com/photo-1594035910387-fea47794241e?w=400&q=80",volumes:[{vol:"5 мл",price:750},{vol:"10 мл",price:1400},{vol:"15 мл",price:1950},{vol:"100 мл",price:7400}]},
+  {id:27,brand:"Armani",name:"Code Absolu",notes:"<strong>Верх:</strong> зелёное яблоко<br><strong>Сердце:</strong> тонка, лаванда<br><strong>База:</strong> ваниль, амбра",img:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&q=80",volumes:[{vol:"5 мл",price:1100},{vol:"10 мл",price:2000},{vol:"15 мл",price:2850},{vol:"100 мл",price:10800}]},
+  {id:28,brand:"Davidoff",name:"Cool Water",notes:"<strong>Верх:</strong> мята, лаванда<br><strong>Сердце:</strong> сандал, нероли<br><strong>База:</strong> мускус, амбра, кедр",img:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400&q=80",volumes:[{vol:"5 мл",price:550},{vol:"10 мл",price:1000},{vol:"15 мл",price:1400},{vol:"100 мл",price:5200}]},
+  {id:29,brand:"Lacoste",name:"L.12.12 Blanc",notes:"<strong>Верх:</strong> грейпфрут, розмарин<br><strong>Сердце:</strong> тубероза, иланг-иланг<br><strong>База:</strong> ветивер, кожа",img:"https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&q=80",volumes:[{vol:"5 мл",price:650},{vol:"10 мл",price:1200},{vol:"15 мл",price:1700},{vol:"100 мл",price:6400}]},
+  {id:30,brand:"Tommy Hilfiger",name:"Tommy",notes:"<strong>Верх:</strong> мята, бергамот<br><strong>Сердце:</strong> яблоко, корица<br><strong>База:</strong> ваниль, амбра",img:"https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=400&q=80",volumes:[{vol:"5 мл",price:500},{vol:"10 мл",price:900},{vol:"15 мл",price:1300},{vol:"100 мл",price:4800}]},
+  {id:31,brand:"Bentley",name:"Momentum Intense",notes:"<strong>Верх:</strong> бергамот, розовый перец<br><strong>Сердце:</strong> лаванда, герань<br><strong>База:</strong> ветивер, амбра",img:"https://images.unsplash.com/photo-1594035910387-fea47794241e?w=400&q=80",volumes:[{vol:"5 мл",price:700},{vol:"10 мл",price:1300},{vol:"15 мл",price:1850},{vol:"100 мл",price:6900}]},
+  {id:32,brand:"Jaguar",name:"Classic Black",notes:"<strong>Верх:</strong> бергамот, лимон<br><strong>Сердце:</strong> лаванда, герань<br><strong>База:</strong> ваниль, тонка, амбра",img:"https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&q=80",volumes:[{vol:"5 мл",price:480},{vol:"10 мл",price:850},{vol:"15 мл",price:1200},{vol:"100 мл",price:4500}]},
+  {id:33,brand:"Mercedes-Benz",name:"Club Black",notes:"<strong>Верх:</strong> бергамот, розовый перец<br><strong>Сердце:</strong> лаванда, герань<br><strong>База:</strong> ветивер, амбра, кедр",img:"https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400&q=80",volumes:[{vol:"5 мл",price:650},{vol:"10 мл",price:1200},{vol:"15 мл",price:1700},{vol:"100 мл",price:6300}]},
+  {id:34,brand:"Givenchy",name:"Gentleman Society",notes:"<strong>Верх:</strong> бергамот, розовый перец<br><strong>Сердце:</strong> лаванда, ирис<br><strong>База:</strong> ваниль, тонка",img:"https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&q=80",volumes:[{vol:"5 мл",price:950},{vol:"10 мл",price:1750},{vol:"15 мл",price:2450},{vol:"100 мл",price:9200}]},
+  {id:35,brand:"Dolce & Gabbana",name:"Light Blue Forever",notes:"<strong>Верх:</strong> гранат, яблоко<br><strong>Сердце:</strong> можжевельник<br><strong>База:</strong> мускус, амбра, кедр",img:"https://images.unsplash.com/photo-1615634260167-c8cdede054de?w=400&q=80",volumes:[{vol:"5 мл",price:900},{vol:"10 мл",price:1600},{vol:"15 мл",price:2300},{vol:"100 мл",price:8500}]}
+];
+
+let cart = JSON.parse(localStorage.getItem('velvet_cart') || '[]');
+let selected = {};
+let visibleCount = 6;
+
+function isDecant(vol) { return parseInt(vol) <= 15; }
+
+function toggleMenu() {
+  document.getElementById('mobile-nav').classList.toggle('open');
+}
+
+function render() {
+  const productsEl = document.getElementById('products');
+  const visible = perfumes.slice(0, visibleCount);
+  
+  productsEl.innerHTML = visible.map((p, index) => {
+    if (selected[p.id] === undefined) selected[p.id] = 0;
+    const v = p.volumes[selected[p.id]];
+    return `<div class="product-card" style="animation-delay: ${index * 0.05}s">
+      <div class="product-img">
+        <img src="${p.img}" alt="${p.brand} ${p.name}" loading="lazy">
+      </div>
+      <div class="product-body">
+        <div class="product-brand">${p.brand}</div>
+        <h3>${p.name}</h3>
+        <div class="notes">${p.notes}</div>
+        <div class="volume-select">
+          ${p.volumes.map((vol,i) => `<button class="volume-btn ${i===selected[p.id]?'active':''}" onclick="selectVol(${p.id},${i})">${vol.vol}</button>`).join('')}
+        </div>
+        <div class="product-bottom">
+          <div class="price">${v.price.toLocaleString('ru-RU')} ₽</div>
+          <button class="add-btn" onclick="addToCart(${p.id})">В корзину</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const btn = document.getElementById('show-more-btn');
+  if (btn) btn.style.display = visibleCount >= perfumes.length ? 'none' : 'inline-flex';
+}
+
+function showMore() {
+  visibleCount += 6;
+  if (visibleCount > perfumes.length) visibleCount = perfumes.length;
+  render();
+}
+
+function selectVol(id, index) {
+  selected[id] = index;
+  render();
+}
+
+function addToCart(id) {
+  const p = perfumes.find(x => x.id === id);
+  const idx = selected[id] || 0;
+  const vol = p.volumes[idx];
+  const key = id + '_' + vol.vol;
+  const exist = cart.find(i => i.key === key);
+  if (exist) exist.qty++;
+  else cart.push({ key, brand: p.brand, name: p.name, vol: vol.vol, price: vol.price, img: p.img, qty: 1, isDecant: isDecant(vol.vol) });
+  localStorage.setItem('velvet_cart', JSON.stringify(cart));
+  updateCart();
+  openCart();
+}
+
+function updateCart() {
+  const count = cart.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('cart-count').textContent = count;
+  const itemsEl = document.getElementById('cart-items');
+  const footer = document.getElementById('cart-footer');
+  const discountInfo = document.getElementById('discount-info');
+
+  if (!cart.length) {
+    itemsEl.innerHTML = '<div class="empty-cart">Корзина пустая</div>';
+    footer.style.display = 'none';
+    return;
+  }
+
+  footer.style.display = 'block';
+  itemsEl.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-img"><img src="${item.img}" alt=""></div>
+      <div>
+        <div style="font-weight:500;font-size:14px">${item.brand} ${item.name}</div>
+        <div style="font-size:12px;color:#888">${item.vol}</div>
+        <div style="font-weight:600;margin-top:4px">${item.price.toLocaleString('ru-RU')} ₽</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+          <button onclick="changeQty('${item.key}',-1)" style="width:26px;height:26px;border:1px solid #ddd;border-radius:50%;background:#fff;cursor:pointer">−</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty('${item.key}',1)" style="width:26px;height:26px;border:1px solid #ddd;border-radius:50%;background:#fff;cursor:pointer">+</button>
+          <button onclick="removeItem('${item.key}')" style="background:none;border:none;color:#999;font-size:12px;margin-left:6px;cursor:pointer">Удалить</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const decantCount = cart.reduce((s, i) => s + (i.isDecant ? i.qty : 0), 0);
+  let total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  let discount = 0;
+
+  if (decantCount >= 3) {
+    discount = Math.round(total * 0.15);
+    total -= discount;
+    discountInfo.textContent = `Скидка 15% (от 3 распивов): −${discount.toLocaleString('ru-RU')} ₽`;
+  } else {
+    discountInfo.textContent = decantCount > 0 ? `Добавьте ещё ${3 - decantCount} распив(а) для скидки 15%` : '';
+  }
+
+  document.getElementById('cart-total').textContent = total.toLocaleString('ru-RU') + ' ₽';
+}
+
+function changeQty(key, delta) {
+  const item = cart.find(i => i.key === key);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(i => i.key !== key);
+  localStorage.setItem('velvet_cart', JSON.stringify(cart));
+  updateCart();
+}
+
+function removeItem(key) {
+  cart = cart.filter(i => i.key !== key);
+  localStorage.setItem('velvet_cart', JSON.stringify(cart));
+  updateCart();
+}
+
+function openCart() {
+  document.getElementById('cart-overlay').classList.add('open');
+  document.getElementById('cart-drawer').classList.add('open');
+}
+function closeCart() {
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-drawer').classList.remove('open');
+}
+function openCheckout() {
+  closeCart();
+  document.getElementById('checkout-modal').classList.add('open');
+  document.getElementById('checkout-form').style.display = 'block';
+  document.getElementById('success-msg').style.display = 'none';
+}
+function closeCheckout() {
+  document.getElementById('checkout-modal').classList.remove('open');
+}
+function submitOrder() {
+  const name = document.getElementById('name').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  if (!name || !phone) return alert('Заполните имя и телефон');
+  document.getElementById('checkout-form').style.display = 'none';
+  document.getElementById('success-msg').style.display = 'block';
+  cart = [];
+  localStorage.setItem('velvet_cart', '[]');
+  updateCart();
+}
+
+render();
+updateCart();
+</script>
+</body>
+</html>
